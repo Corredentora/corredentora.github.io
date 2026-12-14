@@ -2871,33 +2871,35 @@ async function pageCard(paras, meta) {
   const sp = v => { try { ctx.letterSpacing = v; } catch (e) { } };
   const wsegs = p => { const out = []; let k = 0; for (const wd of p.t.split(' ')) { out.push(p.g[k] || ''); k += wd.length + 1; } return out; };
   function layout(fs) {
-    const lh = fs * 1.5, L = []; let y = 0;
+    const lh = fs * 1.5, L = [], SW = {}; let y = 0;
+    const tag = (seg, wd) => { (SW[seg] = SW[seg] || []).push(wd); return SW[seg].length - 1; };
     paras.forEach((p, i) => {
-      const segs = wsegs(p); let wi = 0;
+      const segs = wsegs(p), raw = p.t.split(' '); let wi = 0;
       if (p.h) {
         const hs = Math.round(fs * .78); ctx.font = `500 ${hs}px "EB Garamond"`; sp(hs * .12 + 'px');
         if (i) y += fs * .7;
-        const words = p.t.toUpperCase().split(' '); let line = [], lg = [];
-        const push = () => { y += hs * 1.5; L.push({ y, words: line, segs: lg, font: ctx.font, color: C.acc, center: true, ls: hs * .12, hs }); line = []; lg = []; };
-        for (const wd of words) { const tr = line.concat(wd).join(' '); if (line.length && ctx.measureText(tr).width > TW) push(); line.push(wd); lg.push(segs[wi++]); }
+        const words = p.t.toUpperCase().split(' '); let line = [], lg = [], lw2 = [];
+        const push = () => { y += hs * 1.5; L.push({ y, words: line, segs: lg, wis: lw2, font: ctx.font, color: C.acc, center: true, ls: hs * .12, hs }); line = []; lg = []; lw2 = []; };
+        for (const wd of words) { const tr = line.concat(wd).join(' '); if (line.length && ctx.measureText(tr).width > TW) push(); line.push(wd); lw2.push(tag(segs[wi], raw[wi])); lg.push(segs[wi++]); }
         if (line.length) push(); y += fs * .45; sp('0px'); return;
       }
       ctx.font = `${fs}px "EB Garamond"`; sp('0px');
       const ind = i > 0 && !paras[i - 1].h ? fs * 1.4 : 0, words = p.t.split(' '), spw = ctx.measureText(' ').width;
-      let line = [], lg = [], lw = 0, first = true;
-      const push = last => { const avail = TW - (first ? ind : 0); y += lh; L.push({ y, words: line, segs: lg, font: ctx.font, color: C.ink, x0: first ? ind : 0, avail, justify: !last, lw }); line = []; lg = []; lw = 0; first = false; };
-      for (const wd of words) { const ww = ctx.measureText(wd).width; if (line.length && lw + spw + ww > TW - (first ? ind : 0)) push(false); lw += (line.length ? spw : 0) + ww; line.push(wd); lg.push(segs[wi++]); }
+      let line = [], lg = [], lw2 = [], lw = 0, first = true;
+      const push = last => { const avail = TW - (first ? ind : 0); y += lh; L.push({ y, words: line, segs: lg, wis: lw2, font: ctx.font, color: C.ink, x0: first ? ind : 0, avail, justify: !last, lw }); line = []; lg = []; lw2 = []; lw = 0; first = false; };
+      for (const wd of words) { const ww = ctx.measureText(wd).width; if (line.length && lw + spw + ww > TW - (first ? ind : 0)) push(false); lw += (line.length ? spw : 0) + ww; line.push(wd); lw2.push(tag(segs[wi], wd)); lg.push(segs[wi++]); }
       if (line.length) push(true); y += fs * .25;
     });
-    return { L, h: y };
+    return { L, h: y, SW };
   }
   let fs = 46, lay = layout(fs);
   while (lay.h > MAXT && fs > 30) { fs -= 2; lay = layout(fs); }
-  if (lay.h > MAXT) { lay.L = lay.L.filter(l => l.y <= MAXT); const l = lay.L[lay.L.length - 1]; if (l) { l.words = l.words.concat('…'); l.segs = l.segs.concat(l.segs[l.segs.length - 1] || ''); l.justify = false; } lay.h = MAXT; }
+  if (lay.h > MAXT) { lay.L = lay.L.filter(l => l.y <= MAXT); const l = lay.L[lay.L.length - 1]; if (l) { l.words = l.words.concat('…'); l.segs = l.segs.concat(l.segs[l.segs.length - 1] || ''); l.wis = l.wis.concat(1e9); l.justify = false; } lay.h = MAXT; }
   const H = Math.max(1080, Math.round(TOP + lay.h + BOT));
   cv.width = W; cv.height = H;
   /* desenha a página; "active" é a frase que a voz está lendo (destacada como no leitor) */
-  function draw(active) {
+  function draw(active, upto) {
+    if (upto == null) upto = 1e9;
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.strokeRect(44, 44, W - 88, H - 88); ctx.lineWidth = 1; ctx.strokeRect(58, 58, W - 116, H - 116);
     ctx.save(); ctx.translate(W / 2 - 34, 92); ctx.scale(.68, .68); ctx.fillStyle = C.acc; for (const d of LIS) ctx.fill(new Path2D(d)); ctx.restore();
@@ -2905,19 +2907,28 @@ async function pageCard(paras, meta) {
     let chT = (meta.ch || '').toUpperCase(); while (chT.length > 3 && ctx.measureText(chT).width > TW) chT = chT.slice(0, -2) + '…';
     if (chT) ctx.fillText(chT, W / 2, 232);
     sp('0px'); ctx.textAlign = 'left';
-    const mark = (x1, x2, y, sz) => { ctx.fillStyle = C.hl; ctx.fillRect(x1 - 3, y - sz * .8, x2 - x1 + 6, sz * 1.08); ctx.fillStyle = C.acc; ctx.fillRect(x1, y + sz * .17, x2 - x1, Math.max(2, sz * .05)); };
+    const shade = (x1, x2, y, sz) => { ctx.fillStyle = C.hl; ctx.fillRect(x1 - 3, y - sz * .8, x2 - x1 + 6, sz * 1.08); };
+    const uline = (x1, x2, y, sz) => { ctx.fillStyle = C.acc; ctx.fillRect(x1, y + sz * .17, x2 - x1, Math.max(2, sz * .05)); };
     for (const l of lay.L) {
       ctx.font = l.font; const y = TOP + l.y - fs * .35;
       if (l.center) {
         sp(l.ls + 'px'); const txt = l.words.join(' '), wdt = ctx.measureText(txt).width;
-        if (active && l.segs.includes(active)) mark(W / 2 - wdt / 2, W / 2 + wdt / 2, y, l.hs);
+        if (active && l.segs.includes(active)) {
+          shade(W / 2 - wdt / 2, W / 2 + wdt / 2, y, l.hs);
+          let x = W / 2 - wdt / 2; const spc = ctx.measureText(' ').width;
+          l.words.forEach((w, k) => { const ww = ctx.measureText(w).width; if (l.segs[k] === active && l.wis[k] <= upto) uline(x, x + ww + (k + 1 < l.words.length && l.segs[k + 1] === active && l.wis[k + 1] <= upto ? spc : 0), y, l.hs); x += ww + spc; });
+        }
         ctx.fillStyle = l.color; ctx.textAlign = 'center'; ctx.fillText(txt, W / 2, y); ctx.textAlign = 'left'; sp('0px'); continue;
       }
       const ws = l.words.map(w => ctx.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0), n = l.words.length;
       let gap = ctx.measureText(' ').width;
       if (l.justify && n > 1) { const g = (l.avail - tot) / (n - 1); if (g < fs * .8) gap = g; }
       const xs = []; let x = X + l.x0; for (let k = 0; k < n; k++) { xs.push(x); x += ws[k] + gap; }
-      if (active) { let k = 0; while (k < n) { if (l.segs[k] !== active) { k++; continue; } let e = k; while (e + 1 < n && l.segs[e + 1] === active) e++; mark(xs[k], xs[e] + ws[e], y, fs); k = e + 1; } }
+      if (active) {
+        let k = 0; while (k < n) { if (l.segs[k] !== active) { k++; continue; } let e = k; while (e + 1 < n && l.segs[e + 1] === active) e++; shade(xs[k], xs[e] + ws[e], y, fs); k = e + 1; }
+        /* sublinha só as palavras já lidas */
+        for (let k2 = 0; k2 < n; k2++) if (l.segs[k2] === active && l.wis[k2] <= upto) { const nxt = k2 + 1 < n && l.segs[k2 + 1] === active && l.wis[k2 + 1] <= upto; uline(xs[k2], nxt ? xs[k2 + 1] : xs[k2] + ws[k2], y, fs); }
+      }
       ctx.fillStyle = l.color; for (let k = 0; k < n; k++) ctx.fillText(l.words[k], xs[k], y);
     }
     ctx.strokeStyle = C.acc; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(W / 2 - 60, H - 222); ctx.lineTo(W / 2 + 60, H - 222); ctx.stroke();
@@ -2928,7 +2939,7 @@ async function pageCard(paras, meta) {
     ctx.textAlign = 'left';
   }
   draw(null);
-  return { cv, W, H, draw, blob: () => { draw(null); return new Promise(res => cv.toBlob(res, 'image/png')); } };
+  return { cv, W, H, draw, words: lay.SW, blob: () => { draw(null); return new Promise(res => cv.toBlob(res, 'image/png')); } };
 }
 let lameP = null;
 const loadLame = () => window.lamejs ? Promise.resolve(window.lamejs) : lameP || (lameP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'; sc.onload = () => window.lamejs ? res(window.lamejs) : rej(new Error('lame')); sc.onerror = () => { lameP = null; rej(new Error('lame')); }; document.head.appendChild(sc); }));
@@ -2972,37 +2983,90 @@ async function resample(f, sr, to) {
 let muxP = null;
 const loadMux = () => window.Mp4Muxer ? Promise.resolve(window.Mp4Muxer) : muxP || (muxP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js'; sc.onload = () => window.Mp4Muxer ? res(window.Mp4Muxer) : rej(new Error('mux')); sc.onerror = () => { muxP = null; rej(new Error('mux')); }; document.head.appendChild(sc); }));
 /* vídeo: a imagem da página parada, com a narração por baixo; um só arquivo, que o WhatsApp e o Telegram tocam */
+/* tempos de cada palavra, tirados do próprio áudio: começo e fim da fala em cada frase, pausas nas vírgulas e pontos */
+function envelope(f, sr) { const hop = Math.round(sr / 100), n = Math.floor(f.length / hop), e = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let k = i * hop, z = k + hop; k < z; k++) s += f[k] * f[k]; e[i] = Math.sqrt(s / hop); } return e; }
+function quiet(e) { const v = Array.from(e).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * .95)] * .12 : 0; }
+function snapBounds(e, thr, B) { /* move cada divisa de frase para o meio da pausa mais longa por perto */
+  const out = B.slice();
+  for (let i = 1; i < B.length - 1; i++) {
+    const c = Math.round(B[i] * 100), lo = Math.max(Math.round(out[i - 1] * 100) + 20, c - 120), hi = Math.min(e.length - 1, c + 120);
+    let best = null, run = 0, st = 0;
+    for (let k = lo; k <= hi + 1; k++) { if (k <= hi && e[k] < thr) { if (!run) st = k; run++; } else { if (run >= 12 && (!best || run > best.len || (run === best.len && Math.abs(st + run / 2 - c) < Math.abs(best.st + best.len / 2 - c)))) best = { st, len: run }; run = 0; } }
+    if (best) out[i] = (best.st + best.len / 2) / 100;
+  }
+  return out;
+}
+function wordTimes(e, thr, t0, t1, words) {
+  const a = Math.round(t0 * 100), b = Math.min(e.length, Math.round(t1 * 100));
+  let s = a; while (s < b && e[s] < thr) s++; let z = b - 1; while (z > s && e[z] < thr) z--;
+  if (z <= s || !words.length) return words.map(() => t0);
+  const wt = words.map(w => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1 + (/[,;:—]$/.test(w) ? 4 : /[.!?…»”)]$/.test(w) ? 6 : 0));
+  const gaps = []; let run = 0, st = 0;
+  for (let k = s; k <= z + 1; k++) { if (k <= z && e[k] < thr) { if (!run) st = k; run++; } else { if (run >= 12) gaps.push(k); run = 0; } }
+  const anchors = [[0, s]];
+  const tot = wt.reduce((x, y) => x + y, 0); let acc = 0;
+  for (let j = 0; j < words.length - 1; j++) {
+    acc += wt[j];
+    if (/[,;:.!?…—»”)]$/.test(words[j]) && gaps.length) {
+      const guess = s + (z - s) * acc / tot; let g = gaps.reduce((p, q) => Math.abs(q - guess) < Math.abs(p - guess) ? q : p);
+      if (Math.abs(g - guess) < 80 && g > anchors[anchors.length - 1][1]) anchors.push([j + 1, g]);
+    }
+  }
+  anchors.push([words.length, z]);
+  const out = new Array(words.length);
+  for (let q = 0; q < anchors.length - 1; q++) {
+    const [j0, f0] = anchors[q], [j1, f1] = anchors[q + 1]; let sub = 0; for (let j = j0; j < j1; j++) sub += wt[j];
+    let c = 0; for (let j = j0; j < j1; j++) { out[j] = (f0 + (f1 - f0) * c / (sub || 1)) / 100; c += wt[j]; }
+  }
+  return out;
+}
+const drain = (enc, max) => enc.encodeQueueSize <= max ? Promise.resolve() : new Promise(r => { const t = setTimeout(r, 40); enc.addEventListener('dequeue', () => { clearTimeout(t); r(); }, { once: true }); }).then(() => drain(enc, max));
 async function makeVideo(card, pcm) {
   if (!window.VideoEncoder || !window.AudioEncoder || !window.VideoFrame) throw new Error('webcodecs');
   let SR = 44100, acfg = { codec: 'mp4a.40.2', sampleRate: SR, numberOfChannels: 1, bitrate: 64000 }, mcodec = 'aac';
   if (!(await AudioEncoder.isConfigSupported(acfg)).supported) { SR = 48000; acfg = { codec: 'opus', sampleRate: SR, numberOfChannels: 1, bitrate: 48000 }; mcodec = 'opus'; if (!(await AudioEncoder.isConfigSupported(acfg)).supported) throw new Error('audio'); }
   const Wv = 720, Hv = Math.round(card.H * Wv / card.W / 2) * 2;
   let vcfg = null;
-  for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.640028', 'avc1.42002a']) { const c = { codec, width: Wv, height: Hv, bitrate: 250000, framerate: 2, avc: { format: 'avc' } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vcfg = c; break; } } catch (e) { } }
+  for (const codec of ['avc1.42001f', 'avc1.4d001f', 'avc1.640028', 'avc1.42002a']) { const c = { codec, width: Wv, height: Hv, bitrate: 300000, framerate: 10, avc: { format: 'avc' } }; try { if ((await VideoEncoder.isConfigSupported(c)).supported) { vcfg = c; break; } } catch (e) { } }
   if (!vcfg) throw new Error('h264');
+  /* tempos: divisas das frases ajustadas às pausas reais; dentro de cada frase, o tempo de cada palavra */
+  const env = envelope(pcm.f, pcm.sr), thr = quiet(env), durP = pcm.f.length / pcm.sr;
+  const Bd = snapBounds(env, thr, pcm.starts.concat(durP - .3)); Bd[0] = 0;
+  const ev = []; /* [tempo, frase, palavra até onde sublinhar] */
+  for (let i = 0; i < pcm.ids.length; i++) {
+    const id = pcm.ids[i], ws = (card.words && card.words[id]) || [], t0 = Bd[i], t1 = Bd[i + 1];
+    ev.push([t0, id, -1]);
+    wordTimes(env, thr, t0, t1, ws).forEach((t, j) => ev.push([Math.max(t0, t), id, j]));
+  }
   const f = await resample(pcm.f, pcm.sr, SR), M = await loadMux(), target = new M.ArrayBufferTarget();
   const mux = new M.Muxer({ target, video: { codec: 'avc', width: Wv, height: Hv }, audio: { codec: mcodec, numberOfChannels: 1, sampleRate: SR }, fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
   let err = null;
   const ve = new VideoEncoder({ output: (c, m) => mux.addVideoChunk(c, m), error: e => { err = e; } }); ve.configure(vcfg);
-  const ae = new AudioEncoder({ output: (c, m) => mux.addAudioChunk(c, m), error: e => { err = e; } }); ae.configure(acfg);
-  /* um quadro por frase: a página com a frase que está sendo lida destacada, mudando no tempo exato da voz */
   const cv = document.createElement('canvas'); cv.width = Wv; cv.height = Hv; const cx = cv.getContext('2d');
-  const dur = f.length / SR, T = pcm.starts.map(t => Math.round(t * 1e6)); T[0] = 0; T.push(Math.round(dur * 1e6) + 500000);
-  for (let i = 0; i < pcm.ids.length; i++) {
-    card.draw(pcm.ids[i]); cx.drawImage(card.cv, 0, 0, Wv, Hv);
-    const d = Math.max(1000, T[i + 1] - T[i]), vf = new VideoFrame(cv, { timestamp: T[i], duration: d }); ve.encode(vf, { keyFrame: true }); vf.close();
-    if (i % 8 === 7) await new Promise(r => setTimeout(r, 0));
+  const dur = f.length / SR, end = Math.round(dur * 1e6) + 500000;
+  const T = []; let last = -1;
+  for (const x of ev) { let t = Math.round(x[0] * 1e6); if (t <= last) t = last + 1000; T.push(t); last = t; }
+  for (let i = 0; i < ev.length; i++) {
+    const next = i + 1 < ev.length ? T[i + 1] : end; if (T[i] >= end) break;
+    card.draw(ev[i][1], ev[i][2]); cx.drawImage(card.cv, 0, 0, Wv, Hv);
+    const vf = new VideoFrame(cv, { timestamp: T[i], duration: Math.max(1000, next - T[i]) }); ve.encode(vf, { keyFrame: i % 40 === 0 || ev[i][2] === -1 }); vf.close();
+    await drain(ve, 4);
   }
-  { card.draw(null); cx.drawImage(card.cv, 0, 0, Wv, Hv); const last = T[T.length - 1], vf = new VideoFrame(cv, { timestamp: last, duration: 200000 }); ve.encode(vf, { keyFrame: true }); vf.close(); }
-  const CH = SR / 10;
+  { card.draw(null); cx.drawImage(card.cv, 0, 0, Wv, Hv); const vf = new VideoFrame(cv, { timestamp: Math.max(end, last + 1000), duration: 200000 }); ve.encode(vf, { keyFrame: true }); vf.close(); }
+  /* áudio: codificado aos poucos (sem encher a fila do aparelho) e conferido no fim */
+  const achunks = []; let got = 0;
+  const ae = new AudioEncoder({ output: (c, m) => { achunks.push([c, m]); got += c.duration || (1024 * 1e6 / SR); }, error: e => { err = e; } }); ae.configure(acfg);
+  const CH = 1024 * 4;
   for (let o = 0; o < f.length; o += CH) {
     const part = f.slice(o, Math.min(f.length, o + CH));
     const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: part.length, numberOfChannels: 1, timestamp: Math.round(o * 1e6 / SR), data: part });
     ae.encode(ad); ad.close();
-    if (o % (CH * 40) === 0) await new Promise(r => setTimeout(r, 0));
+    await drain(ae, 6);
   }
   await ve.flush(); await ae.flush(); ve.close(); ae.close();
   if (err) throw err;
+  if (got < dur * 1e6 * .97) throw new Error('audio-short');
+  for (const [c, m] of achunks) mux.addAudioChunk(c, m);
   mux.finalize();
   return new Blob([target.buffer], { type: 'video/mp4' });
 }
