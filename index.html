@@ -2949,7 +2949,11 @@ async function clipsPCM(clips) {
   const sr = 22050, parts = [], ids = [];
   for (const k of clips) {
     if (!B.dec || B.dec.path !== k.audio) { B.dec = null; const d = await B.z.get(k.audio); B.dec = { path: k.audio, ab: await new OfflineAudioContext(1, 1, sr).decodeAudioData(d.slice().buffer) }; }
-    const ab = B.dec.ab, a = Math.max(0, Math.floor(k.b * sr)), e = Math.min(ab.length, isFinite(k.e) ? Math.ceil(k.e * sr) : ab.length);
+    /* cada frase vai até o começo da seguinte (como o leitor toca, corrido), e não só até a marca de fim, que às vezes vem cedo */
+    const all = B.spine[S.shown].clips, nx = all[all.indexOf(k) + 1];
+    let end = isFinite(k.e) ? k.e : Infinity;
+    if (nx && nx.audio === k.audio && nx.b > k.b) end = isFinite(end) ? Math.max(end, nx.b) : nx.b;
+    const ab = B.dec.ab, a = Math.max(0, Math.floor(k.b * sr)), e = Math.min(ab.length, isFinite(end) ? Math.ceil(end * sr) : ab.length);
     if (e <= a) continue;
     const m = new Float32Array(e - a);
     for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < m.length; i++) m[i] += d[a + i] / ab.numberOfChannels; }
