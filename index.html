@@ -117,7 +117,7 @@ body[data-t=noite] .txt img{opacity:.85}
 .txt [data-mo]{cursor:pointer;border-radius:2px;transition:background .25s}
 .txt .on{background:var(--hl);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:.24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .txt .fn,.txt aside,.txt .nota,.txt .footnote{font-size:.85em;color:var(--mut)}
-.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(640px,calc(100% - 20px));background:var(--mini);color:var(--miniink);border-radius:16px;display:grid;grid-template-columns:38px 40px 48px 40px minmax(0,1fr) 38px;gap:4px;align-items:center;padding:8px 6px;box-shadow:0 10px 28px var(--shade);z-index:6}
+.mini{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(640px,calc(100% - 20px));background:var(--mini);color:var(--miniink);border-radius:16px;display:grid;grid-template-columns:38px 40px 48px 40px 44px minmax(0,1fr) 38px;gap:4px;align-items:center;padding:8px 6px;box-shadow:0 10px 28px var(--shade);z-index:6}
 .mini .play{width:48px;height:48px;box-shadow:none}
 .mini .ib{width:40px;height:40px}
 .mini .ib:hover{background:rgba(255,255,255,.08)}
@@ -147,6 +147,20 @@ body[data-t=noite] .txt img{opacity:.85}
 #measure,#folio{display:none}
 #read.paged #measure{display:block;position:fixed;left:0;right:0;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1}
 #read.paged #folio{display:block;position:absolute;left:0;right:0;bottom:7px;text-align:center;font:12px var(--sans);color:var(--mut);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+
+.mini .sp{font:600 12px var(--sans);color:var(--miniink);border:1px solid rgba(255,255,255,.28);border-radius:99px;height:28px;padding:0 2px;font-variant-numeric:tabular-nums}
+.opts{grid-template-columns:1.35fr 1fr 1fr}
+.opt .rr{display:flex;align-items:center;justify-content:center;gap:2px}
+.opt .rr button{width:28px;height:28px;border-radius:50%;font:500 20px/1 var(--sans);color:var(--acc)}
+.opt .rr button:hover{background:var(--hl)}
+.opt .rr b{min-width:40px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums}
+.seek{position:relative}
+.ticks{position:relative;height:7px;margin:-6px 8px 3px}
+.ticks i{position:absolute;top:0;width:2px;height:7px;background:var(--acc);opacity:.55;border-radius:1px}
+.row.sub{padding:8px 6px;font-size:16px;font-style:italic;color:var(--mut)}
+.row.sub.cur{color:var(--acc)}
+.txt.pw .on{text-decoration:none}
+.txt.pw .on .w.r{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:.24em}
 
 /* procurar */
 .find input{width:100%;font:18px var(--serif);padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);color:var(--ink)}
@@ -2433,16 +2447,16 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
   <div class="cover" id="lCover"></div>
   <h1 id="lTitle"></h1>
   <p id="lChap"></p>
-  <div class="seek"><input type="range" id="lSeek" min="0" max="1000" value="0" aria-label="Posição no capítulo"><div class="times"><span id="lCur">0:00</span><span id="lLeft"></span></div></div>
+  <div class="seek"><input type="range" id="lSeek" min="0" max="1000" value="0" aria-label="Posição no capítulo"><div class="ticks" id="lTicks"></div><div class="times"><span id="lCur">0:00</span><span id="lLeft"></span></div></div>
   <div class="ctrl">
-   <button class="ib" id="prevCh" aria-label="Capítulo anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+   <button class="ib" id="prevCh" aria-label="Subtítulo anterior (segurar: capítulo anterior)" title="Toque: subtítulo anterior · segurar: capítulo anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
    <button class="ib" id="back15" aria-label="Voltar 15 segundos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter">15</text></svg></button>
    <button class="play" id="playBtn" aria-label="Tocar"></button>
    <button class="ib" id="fwd15" aria-label="Avançar 15 segundos"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-family="Inter">15</text></svg></button>
-   <button class="ib" id="nextCh" aria-label="Próximo capítulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+   <button class="ib" id="nextCh" aria-label="Próximo subtítulo (segurar: próximo capítulo)" title="Toque: próximo subtítulo · segurar: próximo capítulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
   </div>
   <div class="opts">
-   <button class="opt" id="rateBtn"><b id="rateTxt">1×</b>Velocidade</button>
+   <div class="opt rate"><span class="rr"><button id="rDn" aria-label="Mais devagar">−</button><b id="rateTxt" role="button" tabindex="0" title="Voltar a 1×">1×</b><button id="rUp" aria-label="Mais depressa">+</button></span>Velocidade</div>
    <button class="opt" id="chBtn"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></b>Capítulos</button>
    <button class="opt" id="sleepBtn"><b id="sleepTxt"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></b>Sono</button>
   </div>
@@ -2454,7 +2468,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
  <div class="rtop"><button class="ib" id="rBack" aria-label="Voltar ao tocador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><div class="tt"><small id="rBook"></small><b id="rChap"></b></div><button class="ib" id="rFind" aria-label="Procurar no texto" title="Procurar no texto"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib" id="rList" aria-label="Capítulos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="ib" id="rMark" aria-label="Pôr marcador ou salvar o trecho selecionado" title="Pôr marcador ou salvar o trecho selecionado"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button><button class="ib" id="rShare" aria-label="Compartilhar a página" title="Compartilhar a página"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button class="ib" id="rMode" aria-label="Ler apenas"></button><button class="ib" id="rFont" aria-label="Leitura"><b style="font:500 17px var(--serif)">Aa</b></button></div>
  <div class="noaudio" id="noAudio" hidden>Este capítulo não tem áudio.</div>
  <div id="pager"><article id="text" class="txt"></article><div id="folio"></div></div><div id="measure" aria-hidden="true"><article class="txt"></article></div><button class="follow" id="follow" hidden>Voltar à voz</button>
- <div class="mini"><button class="ib pg" id="pgPrev" aria-label="Voltar ao ponto anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ib aud" id="mBack" aria-label="Voltar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></button><button class="play aud" id="mPlay" aria-label="Tocar"></button><button class="ib aud" id="mFwd" aria-label="Avançar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg></button><div><div class="bar"><i id="mBar" style="width:0"></i></div><div class="mt" id="mTxt"></div></div><button class="ib pg" id="pgNext" aria-label="Próximo subtítulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+ <div class="mini"><button class="ib pg" id="pgPrev" aria-label="Voltar ao ponto anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ib aud" id="mBack" aria-label="Voltar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></button><button class="play aud" id="mPlay" aria-label="Tocar"></button><button class="ib aud" id="mFwd" aria-label="Avançar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg></button><button class="sp aud" id="mRate" aria-label="Velocidade da voz">1×</button><div><div class="bar"><i id="mBar" style="width:0"></i></div><div class="mt" id="mTxt"></div></div><button class="ib pg" id="pgNext" aria-label="Próximo subtítulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </section>
 
 <!-- ===================== folhas (capítulos, sono, velocidade) ===================== -->
@@ -2524,6 +2538,18 @@ async function openBook(file, id) {
         const ts = t.getAttribute('src') || '', b = clock(a.getAttribute('clipBegin')), en = a.getAttribute('clipEnd');
         ch.clips.push({ id: ts.includes('#') ? decodeURIComponent(ts.split('#')[1]) : '', audio: join(sd, a.getAttribute('src')), b, e: en ? clock(en) : Infinity });
       }
+      /* áudio entre duas frases marcadas (títulos e subtítulos que o EPUB não marcou): em vez de saltar, toca-se;
+         intervalo curto junta-se à frase anterior, intervalo longo vira um trecho próprio (ligado ao subtítulo ao mostrar o texto) */
+      { const raw = ch.clips, out = [], pc = [...spine].reverse().find(c => c.clips.length), pl = pc && pc.clips[pc.clips.length - 1];
+        raw.forEach((k, j) => {
+          const p = j ? raw[j - 1] : null; let from = -1;
+          if (p) { if (p.audio === k.audio) { if (!isFinite(p.e)) { if (k.b > p.b) p.e = k.b; } else { const gap = k.b - p.e; if (gap >= 1) from = p.e; else if (gap > 0) p.e = k.b; } } }
+          else if (pl && pl.audio === k.audio) { if (isFinite(pl.e) && k.b - pl.e >= 1) from = pl.e; }
+          else if (k.b >= 1) from = 0;
+          if (from >= 0) out.push({ id: '', audio: k.audio, b: from, e: k.b, gap: true });
+          out.push(k);
+        });
+        ch.clips = out; }
       let acc = 0; for (const k of ch.clips) { k.off = acc; acc += isFinite(k.e) ? Math.max(0, k.e - k.b) : 0; }
       ch.dur = acc;
     }
@@ -2631,6 +2657,7 @@ async function loadChapter(ci, g, play) {
   $('lChap').textContent = c.title || 'Capítulo'; $('rChap').textContent = c.title || ''; $('noAudio').hidden = true;
   if ($('read').classList.contains('on') && !S.only) await renderText();
   mediaMeta(); paint(); save();
+  $('lTicks').innerHTML = ''; chapterHeads(ci).then(() => { if (S.ci === ci) { paintTicks(); paintTime(true); } }).catch(() => { });
 }
 function stop() { au.pause(); cancelAnimationFrame(S.raf); }
 async function seekChap(g) { const c = ch(); if (!c) return; g = Math.max(0, Math.min(c.dur - 0.05, g)); const k = clipAt(c, g); await setClip(k, g - c.clips[k].off, !au.paused); tick(true); }
@@ -2653,7 +2680,7 @@ async function tick(force) {
       /* saltou (barra do sistema): reencontra o trecho */
       const t = au.currentTime, k = c.clips.findIndex(x => x.audio === au.dataset.src && t >= x.b && t < x.e); if (k >= 0) S.k = k;
     }
-    highlight();
+    highlight(); paintWords();
   }
   if (S.sleep > 0 && Date.now() >= S.sleepEnd) { au.pause(); S.sleep = 0; }
   paintTime(force);
@@ -2664,10 +2691,12 @@ function paintTime(force) {
   const now = performance.now(); if (!force && now - lastPaint < 250) return; lastPaint = now;
   const c = ch(); if (!c) return; const g = chapPos();
   if (!seeking) $('lSeek').value = c.dur ? Math.round(g / c.dur * 1000) : 0;
+  const hd = headAt(c, g), sub = hd && normT(hd.t) !== normT(c.title) ? hd.t : '';
+  $('lChap').textContent = (c.title || 'Capítulo') + (sub ? ' · ' + sub : '');
   $('lCur').textContent = fmt(g); $('lLeft').textContent = 'faltam ' + fmt((c.dur - g) / S.rate) + ' no capítulo';
   if (!S.only) {
     $('mBar').style.width = (c.dur ? g / c.dur * 100 : 0) + '%';
-    $('mTxt').textContent = (c.title || '') + ' · faltam ' + fmt((c.dur - g) / S.rate);
+    $('mTxt').textContent = (sub || c.title || '') + ' · faltam ' + fmt((c.dur - g) / S.rate);
   }
   if (S.sleep > 0) $('sleepTxt').textContent = fmt((S.sleepEnd - Date.now()) / 1000);
   if (now - (paintTime.saved || 0) > 4000) { paintTime.saved = now; save(); }
@@ -2675,7 +2704,7 @@ function paintTime(force) {
 function paint() {
   const ic = au.paused ? ICON.play : ICON.pause, lab = au.paused ? 'Tocar' : 'Pausar';
   for (const b of [$('playBtn'), $('mPlay')]) { b.innerHTML = ic; b.setAttribute('aria-label', lab); }
-  $('rateTxt').textContent = String(S.rate).replace('.', ',') + '×';
+  $('rateTxt').textContent = $('mRate').textContent = fmtRate(S.rate);
   $('sleepBtn').classList.toggle('act', !!S.sleep);
   if (!S.sleep) $('sleepTxt').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   else if (S.sleep === -1) $('sleepTxt').textContent = 'fim do cap.';
@@ -2689,12 +2718,20 @@ const toggle = () => { if (!B) return; if (au.paused) au.play().catch(() => { })
 $('playBtn').onclick = $('mPlay').onclick = toggle;
 $('back15').onclick = $('mBack').onclick = () => seekChap(chapPos() - 15);
 $('fwd15').onclick = $('mFwd').onclick = () => seekChap(chapPos() + 15);
-$('prevCh').onclick = () => { if (chapPos() > 5) seekChap(0); else nextChapter(-1, !au.paused); };
-$('nextCh').onclick = () => nextChapter(1, !au.paused);
+tapHold($('prevCh'), prevHead, () => { if (chapPos() > 5) seekChap(0); else nextChapter(-1, !au.paused); });
+tapHold($('nextCh'), nextHead, () => nextChapter(1, !au.paused));
 let seeking = false;
 $('lSeek').addEventListener('input', () => { seeking = true; const c = ch(); if (c) $('lCur').textContent = fmt($('lSeek').value / 1000 * c.dur); });
 $('lSeek').addEventListener('change', () => { const c = ch(); seeking = false; if (c) seekChap($('lSeek').value / 1000 * c.dur); });
-$('rateBtn').onclick = () => { const R = [0.75, 1, 1.25, 1.5, 1.75, 2]; S.rate = R[(R.indexOf(S.rate) + 1) % R.length]; au.playbackRate = S.rate; au.defaultPlaybackRate = S.rate; store.set('rate', S.rate); paint(); save(); };
+const fmtRate = r => String(r).replace('.', ',') + '×';
+function setRate(v) { S.rate = Math.round(Math.max(.7, Math.min(2.5, v)) * 10) / 10; au.playbackRate = S.rate; au.defaultPlaybackRate = S.rate; store.set('rate', S.rate); paint(); save(); }
+$('rDn').onclick = () => setRate(S.rate - .1); $('rUp').onclick = () => setRate(S.rate + .1); $('rateTxt').onclick = () => setRate(1);
+function rateSheet() {
+  sheet('<h3>Velocidade da voz</h3><div class="choices"><button data-v="-" aria-label="Mais devagar" style="font-size:22px">−</button><button data-v="p1" class="on" title="Voltar a 1×">' + fmtRate(S.rate) + '</button><button data-v="+" aria-label="Mais depressa" style="font-size:22px">+</button></div><div class="choices" style="margin-top:10px">' + [.8, 1, 1.2, 1.5, 1.8, 2].map(r => `<button data-v="p${r}" class="${r === S.rate ? 'on' : ''}">${fmtRate(r)}</button>`).join('') + '</div>', v => {
+    setRate(v === '-' ? S.rate - .1 : v === '+' ? S.rate + .1 : +v.slice(1)); rateSheet(); return true;
+  });
+}
+$('mRate').onclick = rateSheet;
 
 /* ---------- folhas ---------- */
 function sheet(html, onclick) {
@@ -2705,11 +2742,24 @@ function sheet(html, onclick) {
 const closeSheet = () => { $('scrim').hidden = true; };
 $('scrim').addEventListener('click', e => { if (e.target === $('scrim')) closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === ' ' && B && e.target === document.body && !(S.only && $('read').classList.contains('on'))) { e.preventDefault(); toggle(); } });
-function chapters() {
-  let n = 0;
-  sheet((markersHtml() || '<h3>Capítulos</h3>') + B.spine.map((c, i) => { if (!c.title && !c.clips.length) return ''; n++; return `<button class="row${i === (S.only ? S.shown : S.ci) ? ' cur' : ''}${c.clips.length || B.noAudio ? '' : ' dim'}" data-v="${i}"><span class="n">${n}</span><span>${esc(c.title || 'Sem título')}</span><span class="d">${c.clips.length ? fmt(c.dur) : (B.noAudio ? '' : 'sem áudio')}</span></button>`; }).join(''), v => {
+async function chapters() {
+  let n = 0; const cur = S.only ? S.shown : S.ci, g = (!S.only && S.ci >= 0) ? chapPos() : -1;
+  const H = await Promise.all(B.spine.map((c, i) => chapterHeads(i).catch(() => [])));
+  sheet((markersHtml() || '<h3>Capítulos</h3>') + B.spine.map((c, i) => {
+    if (!c.title && !c.clips.length) return ''; n++;
+    const subs = H[i].filter(h => normT(h.t) !== normT(c.title)); let cj = -1;
+    if (i === cur && g >= 0) subs.forEach((h, j) => { if (h.k >= 0 && h.g <= g + .3) cj = j; });
+    return `<button class="row${i === cur ? ' cur' : ''}${c.clips.length || B.noAudio ? '' : ' dim'}" data-v="${i}"><span class="n">${n}</span><span>${esc(c.title || 'Sem título')}</span><span class="d">${c.clips.length ? fmt(c.dur) : (B.noAudio ? '' : 'sem áudio')}</span></button>` +
+      subs.map((h, j) => `<button class="row sub${j === cj ? ' cur' : ''}" data-v="h${i}:${H[i].indexOf(h)}"><span></span><span>${esc(h.t)}</span><span class="d">${h.k >= 0 && c.clips.length ? fmt(h.g) : ''}</span></button>`).join('');
+  }).join(''), v => {
     if (v[0] === 'k') { goMarker(+v.slice(1)); return; }
     if (v[0] === 'x') { delMarker(+v.slice(1)); chapters(); return true; }
+    if (v[0] === 'h') {
+      const [i, j] = v.slice(1).split(':').map(Number), c = B.spine[i], h = H[i][j]; mark();
+      if (c.clips.length && !S.only && h.k >= 0) loadChapter(i, h.g + .01, !au.paused);
+      else if ($('read').classList.contains('on')) renderText(i).then(() => { const el = heads()[h.hi]; if (el) reveal(el); });
+      return;
+    }
     mark(); const i = +v, c = B.spine[i];
     if (c.clips.length && !S.only) loadChapter(i, 0, !au.paused);
     else if ($('read').classList.contains('on')) { S.view = i; renderText(i); }
@@ -2731,10 +2781,11 @@ function applyTheme() {
 }
 applyTheme(); setInterval(() => { if (theme === 'auto') applyTheme(); }, 60000);
 function leitura() {
-  sheet((B && !B.noAudio && $('read').classList.contains('on') ? '<h3>Modo</h3><div class="choices c2">' + [['m1', 'Ouvir e ler'], ['m0', 'Ler apenas']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'm0') === S.only ? 'on' : ''}">${t}</button>`).join('') + '</div><h3 style="margin-top:18px">Tamanho da letra</h3>' : '<h3>Tamanho da letra</h3>') + '<div class="choices c4">' + FS.map((f, i) => `<button data-v="f${i}" class="${i === fsI ? 'on' : ''}" aria-label="Letra ${i + 1}"><span style="font:500 ${14 + i * 3}px var(--serif)">Aa</span></button>`).join('') + '</div><h3 style="margin-top:18px">Disposição</h3><div class="choices c2">' + [['pP', 'Páginas'], ['pR', 'Rolagem']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'pP') === !!paged ? 'on' : ''}">${t}</button>`).join('') + '</div>' + (paged ? '<h3 style="margin-top:18px">Ao passar a página</h3><div class="choices c2">' + [['vF', 'Virar a folha'], ['vD', 'Deslizar']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'vF') === !!flipOn ? 'on' : ''}">${t}</button>`).join('') + '</div>' : '') + '<h3 style="margin-top:18px">Cor da página</h3><div class="choices c4">' + [['papel', 'Papel', '#f3ead3'], ['sepia', 'Sépia', '#e3d2ae'], ['noite', 'Noite', '#1c1915'], ['auto', 'Auto', 'linear-gradient(90deg,#f3ead3 50%,#1c1915 50%)']].map(([v, t, c]) => `<button data-v="t${v}" class="${theme === v ? 'on' : ''}"${v === 'auto' ? ' title="Papel de dia, Noite depois das 18 h"' : ''}><span class="sw" style="background:${c}"></span>${t}</button>`).join('') + '</div>', v => {
+  sheet((B && !B.noAudio && $('read').classList.contains('on') ? '<h3>Modo</h3><div class="choices c2">' + [['m1', 'Ouvir e ler'], ['m0', 'Ler apenas']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'm0') === S.only ? 'on' : ''}">${t}</button>`).join('') + '</div><h3 style="margin-top:18px">Sublinhado da voz</h3><div class="choices c2">' + [['w1', 'Palavra por palavra'], ['w0', 'Frase inteira']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'w1') === !!pwOn ? 'on' : ''}">${t}</button>`).join('') + '</div><h3 style="margin-top:18px">Tamanho da letra</h3>' : '<h3>Tamanho da letra</h3>') + '<div class="choices c4">' + FS.map((f, i) => `<button data-v="f${i}" class="${i === fsI ? 'on' : ''}" aria-label="Letra ${i + 1}"><span style="font:500 ${14 + i * 3}px var(--serif)">Aa</span></button>`).join('') + '</div><h3 style="margin-top:18px">Disposição</h3><div class="choices c2">' + [['pP', 'Páginas'], ['pR', 'Rolagem']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'pP') === !!paged ? 'on' : ''}">${t}</button>`).join('') + '</div>' + (paged ? '<h3 style="margin-top:18px">Ao passar a página</h3><div class="choices c2">' + [['vF', 'Virar a folha'], ['vD', 'Deslizar']].map(([v, t]) => `<button data-v="${v}" class="${(v === 'vF') === !!flipOn ? 'on' : ''}">${t}</button>`).join('') + '</div>' : '') + '<h3 style="margin-top:18px">Cor da página</h3><div class="choices c4">' + [['papel', 'Papel', '#f3ead3'], ['sepia', 'Sépia', '#e3d2ae'], ['noite', 'Noite', '#1c1915'], ['auto', 'Auto', 'linear-gradient(90deg,#f3ead3 50%,#1c1915 50%)']].map(([v, t, c]) => `<button data-v="t${v}" class="${theme === v ? 'on' : ''}"${v === 'auto' ? ' title="Papel de dia, Noite depois das 18 h"' : ''}><span class="sw" style="background:${c}"></span>${t}</button>`).join('') + '</div>', v => {
     if (v[0] === 'm') setOnly(v === 'm0');
     else if (v[0] === 'f') { const anc = PAGED() ? anchorEl() : null; fsI = +v.slice(1); document.documentElement.style.setProperty('--fs', FS[fsI]); store.set('fs', fsI); if (PAGED()) { layoutPages(); if (anc) goPage(pageOf(anc), true); } else { const el = S.active && document.getElementById(S.active); if (el) el.scrollIntoView({ block: 'center' }); } }
     else if (v[0] === 'p') setPaged(v === 'pP');
+    else if (v[0] === 'w') { pwOn = v === 'w1'; store.set('pw', pwOn); applyPw(); S.wEl = null; paintWords(); }
     else if (v[0] === 'v') { flipOn = v === 'vF'; store.set('flip', flipOn); applyPaged(); }
     else if (v[0] === 't') { theme = v.slice(1); store.set('tema', theme); applyTheme(); }
     leitura(); return true;
@@ -2985,6 +3036,19 @@ async function resample(f, sr, to) {
 let muxP = null;
 const loadMux = () => window.Mp4Muxer ? Promise.resolve(window.Mp4Muxer) : muxP || (muxP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js'; sc.onload = () => window.Mp4Muxer ? res(window.Mp4Muxer) : rej(new Error('mux')); sc.onerror = () => { muxP = null; rej(new Error('mux')); }; document.head.appendChild(sc); }));
 /* vídeo: a imagem da página parada, com a narração por baixo; um só arquivo, que o WhatsApp e o Telegram tocam */
+/* muda a velocidade da voz sem mudar o tom (sobreposição de janelas alinhadas pela forma da onda) */
+function stretch(x, sr, rate) {
+  if (Math.abs(rate - 1) < .03) return x;
+  const N = Math.round(sr * .04) & ~1, Hs = N >> 1, Ha = Hs * rate, tol = Math.round(sr * .008), win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const frames = Math.max(1, Math.floor((x.length - N - tol) / Ha)), out = new Float32Array(frames * Hs + N); let prev = 0;
+  for (let m = 0; m < frames; m++) {
+    let p = Math.round(m * Ha);
+    if (m > 0) { const tgt = prev + Hs; let best = -Infinity, bd = 0; for (let d = -tol; d <= tol; d += 2) { const a = p + d; if (a < 0 || a + Hs >= x.length || tgt + Hs >= x.length) continue; let c = 0; for (let i = 0; i < Hs; i += 3) c += x[a + i] * x[tgt + i]; if (c > best) { best = c; bd = d; } } p += bd; }
+    const o = m * Hs; for (let i = 0; i < N && p + i < x.length; i++) out[o + i] += x[p + i] * win[i]; prev = p;
+  }
+  return out;
+}
 /* tempos de cada palavra, tirados do próprio áudio: começo e fim da fala em cada frase, pausas nas vírgulas e pontos */
 function envelope(f, sr) { const hop = Math.round(sr / 100), n = Math.floor(f.length / hop), e = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let k = i * hop, z = k + hop; k < z; k++) s += f[k] * f[k]; e[i] = Math.sqrt(s / hop); } return e; }
 function quiet(e) { const v = Array.from(e).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length * .95)] * .12 : 0; }
@@ -3121,7 +3185,7 @@ async function sharePage() {
   busy = clips ? 'Juntando a voz à página…' : ''; paint();
   if (!clips) return;
   let pcm = null;
-  try { pcm = await clipsPCM(clips); } catch (e) { busy = 'Não consegui ler o áudio desta página.'; paint(); return; }
+  try { pcm = await clipsPCM(clips); const rt = S.rate || 1; if (Math.abs(rt - 1) >= .03) { pcm.f = stretch(pcm.f, pcm.sr, rt); pcm.starts = pcm.starts.map(t => t / rt); } } catch (e) { busy = 'Não consegui ler o áudio desta página.'; paint(); return; }
   try { const b = await makeVideo(card, pcm); card.draw(null); vid = new File([b], name + '.mp4', { type: 'video/mp4' }); } catch (e) { vid = null; }
   try { const b = await encodeMp3(pcm.f, pcm.sr); aud = new File([b], name + '.mp3', { type: 'audio/mpeg' }); } catch (e) { aud = null; }
   busy = vid ? '' : 'Este aparelho não conseguiu fazer o vídeo; envie a imagem e o áudio separados.'; paint();
@@ -3132,11 +3196,109 @@ async function renderText(i) {
   const box = $('text');
   if (!(await fillBox(box, c))) return;
   const ids = new Set(c.clips.map(k => k.id));
-  for (const el of box.querySelectorAll('[id]')) if (ids.has(el.id)) el.dataset.mo = 1;
+  for (const el of box.querySelectorAll('[id]')) if (el.id && ids.has(el.id)) el.dataset.mo = 1;
+  bindGaps(c, box); S.wEl = null; applyPw();
   $('rChap').textContent = c.title || ''; $('noAudio').hidden = !!c.clips.length || S.only;
   S.active = ''; S.shown = idx; window.scrollTo(0, 0); P.pg = 0;
   if (PAGED()) { layoutPages(); for (const im of box.querySelectorAll('img')) if (!im.complete) im.addEventListener('load', relayout, { once: true }); }
   highlight(true);
+}
+/* liga cada trecho de áudio não marcado ao subtítulo que está naquele ponto do texto, para destacá-lo enquanto é lido */
+function bindGaps(c, box) {
+  for (const k of c.clips) if (k.gap) k.id = '';
+  const hs = [...box.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(h => !h.dataset.mo && !h.querySelector('[data-mo]'));
+  if (!hs.length) return;
+  const elOf = k => { const e = k.id && document.getElementById(k.id); return e && box.contains(e) ? e : null; };
+  c.clips.forEach((k, i) => {
+    if (!k.gap) return;
+    let nx = null, pv = null;
+    for (let j = i + 1; j < c.clips.length && !nx; j++) nx = elOf(c.clips[j]);
+    for (let j = i - 1; j >= 0 && !pv; j--) pv = elOf(c.clips[j]);
+    const h = hs.find(h => !h.dataset.mo && (!pv || after(pv, h)) && (!nx || after(h, nx)));
+    if (h) { if (!h.id) h.id = 'cg' + i; k.id = h.id; h.dataset.mo = 1; }
+  });
+}
+/* ---------- subtítulos de cada capítulo (para avançar, para o índice e para a barra) ---------- */
+const normT = t => (t || '').replace(/\s+/g, ' ').trim().toLowerCase();
+async function chapterHeads(i) {
+  const c = B.spine[i]; if (c.heads) return c.heads;
+  const d = new DOMParser().parseFromString((await B.z.text(c.path)) || '', 'application/xhtml+xml'), body = d.getElementsByTagName('body')[0], out = [];
+  if (body) {
+    const idx = new Map(); c.clips.forEach((k, j) => { if (k.id && !k.gap && !idx.has(k.id)) idx.set(k.id, j); });
+    const all = [...body.getElementsByTagName('*')], mk = all.map(e => { const id = e.getAttribute('id'); return id != null && idx.has(id) ? idx.get(id) : -1; });
+    let hi = 0;
+    for (let j = 0; j < all.length; j++) {
+      const h = all[j]; if (!/^h[1-6]$/i.test(h.localName)) continue;
+      const my = hi++, t = h.textContent.replace(/\s+/g, ' ').trim(); if (!t) continue;
+      let k = mk[j], q = j + 1;
+      if (k < 0) { while (q < all.length && h.contains(all[q])) { if (mk[q] >= 0) { k = mk[q]; break; } q++; } }
+      if (k < 0) { while (q < all.length && mk[q] < 0) q++; if (q < all.length) { k = mk[q]; if (k > 0 && c.clips[k - 1].gap) k--; } }
+      const pv = out[out.length - 1];
+      if (pv && k >= 0 && pv.k === k) { pv.t = t; continue; }
+      out.push({ t, k, g: k >= 0 ? c.clips[k].off : 0, hi: my });
+    }
+  }
+  return c.heads = out;
+}
+const headAt = (c, g) => { let r = null; if (c && c.heads) for (const h of c.heads) if (h.k >= 0 && h.g <= g + .3) r = h; return r; };
+function paintTicks() {
+  const c = ch(); if (!c || !c.heads || !c.dur) { $('lTicks').innerHTML = ''; return; }
+  $('lTicks').innerHTML = c.heads.filter(h => h.k >= 0 && h.g > .5).map(h => `<i style="left:${(h.g / c.dur * 100).toFixed(2)}%"></i>`).join('');
+}
+async function nextHead() {
+  if (!B || S.ci < 0) return; const hs = (await chapterHeads(S.ci)).filter(h => h.k >= 0), g = chapPos(), h = hs.find(h => h.g > g + .3);
+  if (h) await seekChap(h.g + .01); else await nextChapter(1, !au.paused);
+}
+async function prevHead() {
+  if (!B || S.ci < 0) return; const hs = (await chapterHeads(S.ci)).filter(h => h.k >= 0), g = chapPos(), L = hs.filter(h => h.g < g - 3), h = L[L.length - 1];
+  if (h) await seekChap(h.g + .01); else if (g > 5) await seekChap(0); else await nextChapter(-1, !au.paused);
+}
+function tapHold(el, tap, hold) {
+  let tm = 0, held = false; const off = () => clearTimeout(tm);
+  el.addEventListener('pointerdown', () => { held = false; off(); tm = setTimeout(() => { held = true; hold(); }, 550); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => el.addEventListener(e, off));
+  el.addEventListener('click', () => { if (held) { held = false; return; } tap(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+/* ---------- sublinhado palavra por palavra ---------- */
+let pwOn = store.get('pw', true), envBusy = '';
+function applyPw() { $('text').classList.toggle('pw', !!pwOn); if (!pwOn) for (const x of $('text').querySelectorAll('.w.r')) x.classList.remove('r'); }
+function wrapWords(el) {
+  if (!el.dataset.ww) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let t; while ((t = w.nextNode())) nodes.push(t);
+    for (const n of nodes) {
+      if (!n.data.trim()) continue;
+      const f = document.createDocumentFragment();
+      for (const p of n.data.match(/^\s+|\S+\s*/g)) { if (!p.trim()) f.appendChild(document.createTextNode(p)); else { const sp = document.createElement('span'); sp.className = 'w'; sp.textContent = p; f.appendChild(sp); } }
+      n.parentNode.replaceChild(f, n);
+    }
+    el.dataset.ww = 1;
+  }
+  return [...el.querySelectorAll('.w')];
+}
+function propTimes(t0, t1, words) { const wt = words.map(w => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1 + (/[,;:—]$/.test(w) ? 3 : /[.!?…]$/.test(w) ? 4 : 0)), tot = wt.reduce((a, b) => a + b, 0) || 1; let a = 0; return wt.map(x => { const t = t0 + (t1 - t0) * a / tot; a += x; return t; }); }
+/* mede o som do arquivo do capítulo (uma vez), para acertar o tempo de cada palavra pelas pausas da voz */
+async function ensureEnv(path) {
+  if (!pwOn || !B || (B.env && B.env.path === path) || envBusy === path) return; envBusy = path; const book = B;
+  try {
+    const d = await book.z.get(path); if (!d || d.length > 40e6) throw 0;
+    const ab = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(d.slice().buffer), e = envelope(ab.getChannelData(0), 8000);
+    if (B === book) { B.env = { path, e, thr: quiet(e) }; for (const c of B.spine) for (const k of c.clips) if (k.audio === path) delete k.wt; }
+  } catch (err) { if (B === book) B.env = { path, e: null }; }
+  envBusy = '';
+}
+function paintWords() {
+  if (!pwOn || S.only || !S.active || S.shown !== S.ci) return;
+  const c = ch(), clip = c && c.clips[S.k]; if (!clip || clip.id !== S.active) return;
+  const el = document.getElementById(S.active); if (!el) return;
+  if (S.wEl !== el) { S.wEl = el; S.wSp = wrapWords(el); S.wn = -1; ensureEnv(clip.audio); }
+  if (!clip.wt || clip.wt.length !== S.wSp.length) {
+    const words = S.wSp.map(x => x.textContent.trim()), t1 = isFinite(clip.e) ? clip.e : (au.duration || clip.b + words.length * .4);
+    clip.wt = B.env && B.env.path === clip.audio && B.env.e ? wordTimes(B.env.e, B.env.thr, clip.b, t1, words) : propTimes(clip.b, t1, words); S.wn = -1;
+  }
+  const t = au.currentTime + .06; let n = 0; while (n < clip.wt.length && clip.wt[n] <= t) n++;
+  if (n === S.wn) return;
+  S.wSp.forEach((x, j) => x.classList.toggle('r', j < n)); S.wn = n;
 }
 /* põe o texto de um capítulo numa caixa (a da leitura ou a de medir páginas) */
 async function fillBox(box, c) {
@@ -3160,10 +3322,10 @@ function highlight(jump) {
   if (S.only || !$('read').classList.contains('on') || S.shown !== S.ci) return;
   const c = ch(), clip = c && c.clips[S.k]; const id = clip ? clip.id : '';
   if (id === S.active && !jump) return;
-  const old = S.active && document.getElementById(S.active); if (old) old.classList.remove('on');
-  S.active = id; const el = id && document.getElementById(id);
+  const old = S.active && document.getElementById(S.active); if (old) { old.classList.remove('on'); for (const x of old.querySelectorAll('.w.r')) x.classList.remove('r'); }
+  S.active = id; S.wEl = null; const el = id && document.getElementById(id);
   if (!el || !$('text').contains(el)) return;
-  el.classList.add('on');
+  el.classList.add('on'); paintWords();
   if (PAGED()) { const p = pageOf(el); if (jump) S.detached = false; if (!S.detached && p !== P.pg) goPage(p); paintFollow(); return; }
   const r = el.getBoundingClientRect(), { top, bot } = bounds();
   if (jump || r.top < top || r.bottom > bot) el.scrollIntoView({ block: 'center', behavior: jump ? 'auto' : 'smooth' });
