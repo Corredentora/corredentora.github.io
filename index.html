@@ -2918,7 +2918,7 @@ function rangeClips(r) {
 const LIS = ['M50 5C41 18 38 34 45 52H55C62 34 59 18 50 5Z', 'M45 52C42 39 32 29 21 30C9 31 3 44 8 60C11 50 17 43 26 44C34 45 39 50 41 54Z', 'M55 52C58 39 68 29 79 30C91 31 97 44 92 60C89 50 83 43 74 44C66 45 61 50 59 54Z', 'M31 53H69V58.5H31Z', 'M46 60C42 69 44 79 50 88C56 79 58 69 54 60Z', 'M42 61C40 70 32 73 25 67C29 77 41 77 44.5 62Z', 'M58 61C60 70 68 73 75 67C71 77 59 77 55.5 62Z'];
 async function pageCard(paras, meta) {
   try { await Promise.all(['40px "EB Garamond"', 'italic 40px "EB Garamond"', '500 40px "EB Garamond"'].map(f => document.fonts.load(f))); } catch (e) { }
-  const W = 1080, X = 130, TW = W - 2 * X, TOP = 290, BOT = 270, MAXT = 1920 - TOP - BOT;
+  const W = 1080, X = 130, TW = W - 2 * X, BOT = 270; let TOP = 290, MAXT = 1920 - TOP - BOT;
   const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
   const C = { bg: '#f3ead3', ink: '#3a2e20', mut: '#7a6a4f', acc: '#9b2d20', line: '#cdb98f', hl: 'rgba(155,45,32,.10)' };
   const sp = v => { try { ctx.letterSpacing = v; } catch (e) { } };
@@ -2945,24 +2945,52 @@ async function pageCard(paras, meta) {
     });
     return { L, h: y, SW };
   }
+  /* título do texto igual ao cabeçalho: não se repete; o cabeçalho fica, e é ele que se destaca enquanto a voz lê o título */
+  const nrm = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  let hdrSegs = null;
+  if (paras.length > 1 && paras[0].h && meta.ch) { const a = nrm(paras[0].t), b = nrm(meta.ch); if (a && b.includes(a)) { hdrSegs = new Set(paras[0].g.filter(Boolean)); paras = paras.slice(1); } else if (b && a.includes(b)) meta = Object.assign({}, meta, { ch: '' }); }
+  /* cabeçalho em até duas linhas */
+  const hl = []; ctx.font = '500 25px "EB Garamond"'; sp('5px');
+  { let line = ''; for (const w of (meta.ch || '').toUpperCase().split(/\s+/).filter(Boolean)) { const t = line ? line + ' ' + w : w; if (line && ctx.measureText(t).width > TW) { hl.push(line); line = w; } else line = t; } if (line) hl.push(line);
+    if (hl.length > 2) { hl.length = 2; let t = hl[1] + '…'; while (t.length > 3 && ctx.measureText(t).width > TW) t = t.slice(0, -2) + '…'; hl[1] = t; } }
+  sp('0px'); if (hl.length > 1) { TOP += 38; MAXT -= 38; }
   let fs = 46, lay = layout(fs);
-  while (lay.h > MAXT && fs > 30) { fs -= 2; lay = layout(fs); }
-  if (lay.h > MAXT) { lay.L = lay.L.filter(l => l.y <= MAXT); const l = lay.L[lay.L.length - 1]; if (l) { l.words = l.words.concat('…'); l.segs = l.segs.concat(l.segs[l.segs.length - 1] || ''); l.wis = l.wis.concat(1e9); l.justify = false; } lay.h = MAXT; }
-  const H = Math.max(1080, Math.round(TOP + lay.h + BOT));
+  while (lay.h > MAXT && fs > 38) { fs -= 2; lay = layout(fs); }
+  /* texto que não cabe numa imagem: divide-se em páginas, e o vídeo passa de uma a outra com a voz */
+  let NP = 1, curPg = 0;
+  if (lay.h > MAXT) {
+    fs = 40; lay = layout(fs); const L = lay.L; let pg = 0, base = 0;
+    for (let i = 0; i < L.length; i++) {
+      const l = L[i]; let brk = l.y - base > MAXT;
+      if (!brk && l.center) { let j = i; while (j < L.length && L[j].center) j++; if (j < L.length && L[j].y - base > MAXT) brk = true; }
+      if (brk) { pg++; base = l.y - (l.center ? l.hs * 1.5 : fs * 1.5); }
+      l.pg = pg; l.y -= base;
+    }
+    NP = pg + 1;
+  } else for (const l of lay.L) l.pg = 0;
+  const H = NP > 1 ? 1920 : Math.max(1080, Math.round(TOP + lay.h + BOT));
   cv.width = W; cv.height = H;
   /* desenha a página; "active" é a frase que a voz está lendo (destacada como no leitor) */
-  function draw(active, upto) {
+  function draw(active, upto, page) {
+    let pg = curPg;
+    if (active) { const w0 = upto == null || upto < 0 ? 0 : upto; let f = null, any = null; for (const l of lay.L) { if (!l.segs.includes(active)) continue; if (!any) any = l; if (l.segs.some((x, q) => x === active && l.wis[q] === w0)) { f = l; break; } } const l = f || any; if (l) pg = l.pg; else if (hdrSegs && hdrSegs.has(active)) pg = 0; }
+    else if (page != null) pg = page;
+    curPg = pg;
     if (upto == null) upto = 1e9;
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.strokeRect(44, 44, W - 88, H - 88); ctx.lineWidth = 1; ctx.strokeRect(58, 58, W - 116, H - 116);
     ctx.save(); ctx.translate(W / 2 - 34, 92); ctx.scale(.68, .68); ctx.fillStyle = C.acc; for (const d of LIS) ctx.fill(new Path2D(d)); ctx.restore();
     ctx.textAlign = 'center'; ctx.fillStyle = C.acc; ctx.font = '500 25px "EB Garamond"'; sp('5px');
-    let chT = (meta.ch || '').toUpperCase(); while (chT.length > 3 && ctx.measureText(chT).width > TW) chT = chT.slice(0, -2) + '…';
-    if (chT) ctx.fillText(chT, W / 2, 232);
+    hl.forEach((t, q) => {
+      const y = 232 + q * 38, wd = ctx.measureText(t).width;
+      if (active && hdrSegs && hdrSegs.has(active)) { ctx.fillStyle = C.hl; ctx.fillRect(W / 2 - wd / 2 - 3, y - 21, wd + 6, 29); ctx.fillStyle = C.acc; ctx.fillRect(W / 2 - wd / 2, y + 6, wd, 2); }
+      ctx.fillStyle = C.acc; ctx.fillText(t, W / 2, y);
+    });
     sp('0px'); ctx.textAlign = 'left';
     const shade = (x1, x2, y, sz) => { ctx.fillStyle = C.hl; ctx.fillRect(x1 - 3, y - sz * .8, x2 - x1 + 6, sz * 1.08); };
     const uline = (x1, x2, y, sz) => { ctx.fillStyle = C.acc; ctx.fillRect(x1, y + sz * .17, x2 - x1, Math.max(2, sz * .05)); };
     for (const l of lay.L) {
+      if (l.pg !== pg) continue;
       ctx.font = l.font; const y = TOP + l.y - fs * .35;
       if (l.center) {
         sp(l.ls + 'px'); const txt = l.words.join(' '), wdt = ctx.measureText(txt).width;
@@ -2989,10 +3017,11 @@ async function pageCard(paras, meta) {
     let ti = meta.title || ''; while (ti.length > 3 && ctx.measureText(ti).width > TW) ti = ti.slice(0, -2) + '…';
     ctx.fillText(ti, W / 2, H - 162);
     if (meta.author) { ctx.fillStyle = C.mut; ctx.font = '500 22px "EB Garamond"'; sp('5px'); ctx.fillText(meta.author.toUpperCase(), W / 2, H - 118); sp('0px'); }
+    if (NP > 1) { ctx.fillStyle = C.mut; ctx.font = '500 20px "EB Garamond"'; ctx.fillText((pg + 1) + ' / ' + NP, W / 2, H - 78); }
     ctx.textAlign = 'left';
   }
-  draw(null);
-  return { cv, W, H, draw, words: lay.SW, blob: () => { draw(null); return new Promise(res => cv.toBlob(res, 'image/png')); } };
+  draw(null, null, 0);
+  return { cv, W, H, draw, pages: NP, words: lay.SW, blob: () => { draw(null, null, 0); return new Promise(res => cv.toBlob(res, 'image/png')); } };
 }
 let lameP = null;
 const loadLame = () => window.lamejs ? Promise.resolve(window.lamejs) : lameP || (lameP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'; sc.onload = () => window.lamejs ? res(window.lamejs) : rej(new Error('lame')); sc.onerror = () => { lameP = null; rej(new Error('lame')); }; document.head.appendChild(sc); }));
