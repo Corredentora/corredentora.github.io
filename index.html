@@ -3021,7 +3021,8 @@ async function pageCard(paras, meta) {
     ctx.textAlign = 'left';
   }
   draw(null, null, 0);
-  return { cv, W, H, draw, pages: NP, words: lay.SW, blob: () => { draw(null, null, 0); return new Promise(res => cv.toBlob(res, 'image/png')); } };
+  return { cv, W, H, draw, pages: NP, words: lay.SW, blob: () => { draw(null, null, 0); return new Promise(res => cv.toBlob(res, 'image/png')); },
+    blobs: async () => { const out = []; for (let q = 0; q < NP; q++) { draw(null, null, q); out.push(await new Promise(res => cv.toBlob(res, 'image/png'))); } draw(null, null, 0); return out; } };
 }
 let lameP = null;
 const loadLame = () => window.lamejs ? Promise.resolve(window.lamejs) : lameP || (lameP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js'; sc.onload = () => window.lamejs ? res(window.lamejs) : rej(new Error('lame')); sc.onerror = () => { lameP = null; rej(new Error('lame')); }; document.head.appendChild(sc); }));
@@ -3172,6 +3173,10 @@ const APP = window.Android && typeof window.Android.shareFile === 'function' ? w
 const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
 async function sendFiles(files, text) {
   if (APP) { /* no aplicativo: abre direto a lista do Android (WhatsApp, Telegram…) */
+    if (files.length > 1 && APP.addFile && APP.shareBatch) { /* várias imagens de uma vez, em ordem */
+      try { for (const f of files) if (!APP.addFile(f.name, f.type || 'application/octet-stream', await b64(f))) throw 0; if (!APP.shareBatch(files[0].type.split('/')[0] + '/*', text || '')) throw 0; } catch (e) { toast('Não consegui compartilhar'); }
+      return;
+    }
     try { const f = files[0]; if (!APP.shareFile(f.name, f.type || 'application/octet-stream', await b64(f), text || '')) toast('Não consegui compartilhar'); } catch (e) { toast('Não consegui compartilhar'); }
     return;
   }
@@ -3194,10 +3199,10 @@ async function sharePage() {
   const paras = rangeParas(r), clips = rangeClips(r), c = B.spine[S.shown], gp = PAGED() ? globalPage() : null;
   if (!paras.length) { toast('Nada para compartilhar nesta página'); return; }
   const name = safeName(B.title) + (gp ? ' - pag ' + gp.cur : ''), text = B.title + (B.author ? ' — ' + B.author : '');
-  let img = null, aud = null, vid = null, urls = [], busy = '';
+  let img = null, imgs = [], aud = null, vid = null, urls = [], busy = '';
   sheet('<h3>Compartilhar a página</h3><div class="shp" id="shp"><p class="fnote">Preparando a imagem…</p></div>', v => {
     if (v === 'vid' && vid) sendFiles([vid], text);
-    else if (v === 'img' && img) sendFiles([img], text);
+    else if (v === 'img' && img) sendFiles(imgs, text);
     else if (v === 'aud' && aud) sendFiles([aud], text);
     return true;
   });
@@ -3207,10 +3212,10 @@ async function sharePage() {
     const U = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
     box.innerHTML = (vid ? `<video controls playsinline src="${U(vid)}" poster="${img ? U(img) : ''}" style="width:100%;max-height:44dvh;display:block;margin:4px auto 10px;border-radius:4px;background:var(--bg2)"></video>` : img ? `<img src="${U(img)}" alt="Página para compartilhar">` : '') +
       (busy ? `<p class="fnote">${busy}</p>` : '') +
-      `<div class="go2">${vid ? '<button class="p" data-v="vid">Enviar página com a voz</button>' : ''}${img ? `<button class="${vid || clips ? '' : 'p'}" data-v="img">Só a imagem</button>` : ''}${aud ? '<button data-v="aud">Só o áudio</button>' : ''}</div>`;
+      `<div class="go2">${vid ? '<button class="p" data-v="vid">Enviar página com a voz</button>' : ''}${img ? `<button class="${vid || clips ? '' : 'p'}" data-v="img">${imgs.length > 1 ? 'Só as imagens (' + imgs.length + ')' : 'Só a imagem'}</button>` : ''}${aud ? '<button data-v="aud">Só o áudio</button>' : ''}</div>`;
   };
   let card = null;
-  try { card = await pageCard(paras, { ch: c.title, title: B.title, author: B.author }); const b = await card.blob(); img = new File([b], name + '.png', { type: 'image/png' }); } catch (e) { busy = 'Não consegui fazer a imagem.'; paint(); return; }
+  try { card = await pageCard(paras, { ch: c.title, title: B.title, author: B.author }); const bs = await card.blobs(); imgs = bs.map((b, q) => new File([b], name + (bs.length > 1 ? ' - ' + String(q + 1).padStart(2, '0') : '') + '.png', { type: 'image/png' })); img = imgs[0]; } catch (e) { busy = 'Não consegui fazer a imagem.'; paint(); return; }
   busy = clips ? 'Juntando a voz à página…' : ''; paint();
   if (!clips) return;
   let pcm = null;
