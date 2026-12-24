@@ -248,6 +248,10 @@ html{overflow-anchor:none}
 .txt.corr .chp+.chp{margin-top:3.4em;padding-top:2.4em;border-top:1px solid var(--line)}
 #selBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 78px);display:flex;gap:4px;background:var(--mini);padding:5px;border-radius:99px;box-shadow:0 6px 18px var(--shade);z-index:8;user-select:none;-webkit-user-select:none}
 #selBar[hidden]{display:none}
+#selBar{align-items:center;flex-direction:column;border-radius:22px!important;padding:8px 8px 6px!important;max-width:calc(100vw - 24px)}
+#selBar p{margin:0;padding:0 10px;color:var(--miniink);font:italic 15px/1.25 var(--serif);text-align:center;white-space:nowrap}
+#selBar .bb{display:flex;gap:4px}
+#selBar.pick{flex-direction:row;padding:6px 6px 6px 10px!important}#selBar.pick p{font-style:normal;font-size:16px}#selBar.pick [data-a=shr],#selBar.pick [data-a=mrk]{display:none}
 #selBar button{color:var(--miniink);font:500 15px var(--serif);padding:8px 13px;border-radius:99px;white-space:nowrap}
 #selBar button.p{background:var(--acc);color:var(--onacc)}
 .shti label{font:600 11px var(--sans);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
@@ -2519,7 +2523,7 @@ if (typeof module === "object" && typeof module.exports === "object") Object.ass
 <section id="read" class="view">
  <div class="rtop"><button class="ib" id="rBack" aria-label="Voltar ao tocador"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button><div class="tt" id="rTT" role="button" tabindex="0" aria-label="Capítulos e busca"><small id="rBook"></small><span class="tb"><b id="rChap"></b><i aria-hidden="true">▾</i></span></div><button class="ib gone" id="rFind" aria-label="Procurar no texto" title="Procurar no texto"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="ib gone" id="rList" aria-label="Capítulos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button class="ib" id="rMark" aria-label="Pôr marcador ou salvar o trecho selecionado" title="Pôr marcador ou salvar o trecho selecionado"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-5-6 5z"/></svg></button><button class="ib" id="rShare" aria-label="Compartilhar a página" title="Compartilhar a página"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg></button><button class="ib gone" id="rMode" aria-label="Ler apenas"></button><button class="ib" id="rFont" aria-label="Leitura"><b style="font:500 17px var(--serif)">Aa</b></button></div>
  <div class="noaudio" id="noAudio" hidden>Este capítulo não tem áudio.</div>
- <div id="pager"><article id="text" class="txt"></article><div id="folio"></div></div><div id="measure" aria-hidden="true"><article class="txt"></article></div><button class="follow" id="follow" hidden>Voltar à voz</button><div id="selBar" hidden><button class="p" data-a="shr">Compartilhar</button><button data-a="ext">Estender</button><button data-a="mrk">Marcar</button></div>
+ <div id="pager"><article id="text" class="txt"></article><div id="folio"></div></div><div id="measure" aria-hidden="true"><article class="txt"></article></div><button class="follow" id="follow" hidden>Voltar à voz</button><div id="selBar" hidden><p id="selMsg"></p><div class="bb"><button class="p" data-a="shr">Compartilhar</button><button data-a="mrk">Marcar</button><button data-a="x" aria-label="Desfazer a seleção">✕</button></div></div>
  <div class="mini"><button class="ib pg" id="pgPrev" aria-label="Voltar ao ponto anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ib aud" id="mBack" aria-label="Voltar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg></button><button class="play aud" id="mPlay" aria-label="Tocar"></button><button class="ib aud" id="mFwd" aria-label="Avançar 15 segundos"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg></button><button class="sp aud" id="mRate" aria-label="Velocidade da voz">1×</button><div><div class="bar"><i id="mBar" style="width:0"></i></div><div class="mt" id="mTxt"></div></div><button class="ib pg" id="pgNext" aria-label="Próximo subtítulo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
 </section>
 
@@ -3611,7 +3615,7 @@ async function shareContent(o) {
       (img ? `<button class="${pImg ? 'p' : ''}" data-v="img">${!isQ && imgs.length > 1 ? 'Imagens (' + imgs.length + ')' : 'Imagem'}</button>` : '') +
       (hasA || audB ? '<button data-v="aud">Áudio</button>' : '') + '</div>' +
       (audOpen ? '<div class="go2 sm"><button data-v="aud1">Só este trecho</button><button data-v="cap">Capítulo inteiro</button></div>' : '') +
-      (me.other ? '<button class="lnk" data-v="new">Fazer outro, da página atual…</button>' : '') + '<button class="lnk" data-v="par">Escolher outras partes do livro…</button>';
+      (me.other ? '<button class="lnk" data-v="new">Fazer outro, da página atual…</button>' : '') + '<button class="lnk" data-v="pick">Escolher no texto: início e fim…</button><button class="lnk" data-v="par">Escolher outras partes do livro…</button>';
   };
   const build = async () => {
     const g = ++gen; vid = null; img = null; imgs = []; qimg = null; busy = 'Preparando a imagem…'; paint();
@@ -3651,6 +3655,7 @@ async function shareContent(o) {
       else capAudio();
     }
     else if (v === 'cap') capAudio();
+    else if (v === 'pick') { clearTimeout(tm); if (now !== ti) { ti = now; build(); } startPick(() => me.show()); }
     else if (v === 'new') { const n = me.other; me.other = null; if (n) { n.fresh = true; shareContent(n); } }
     else if (v === 'mod' || v === 'par') { clearTimeout(tm); if (now !== ti) { ti = now; build(); } if (v === 'mod') modelSheet(() => me.show()); else partsSheet(() => me.show()); }
     return true;
@@ -3710,29 +3715,51 @@ async function shareParts(sel, H) {
   for (const r of ranges) { for (const p of rangeParas(r, root)) paras.push(p); for (const k of rangeClips(r, root) || []) clips.push(k); }
   shareContent({ paras, clips: clips.length ? clips : null, ci: first, hi: fhi, page: null });
 }
-/* barra da seleção: citação, compartilhar, estender o trecho até outra frase */
-var barR = null, tapR = null, extFrom = null, selT = 0;
+/* seleção de um trecho: toca-se na primeira frase e depois na última.
+   pick 1/2: escolha aberta pelo painel de compartilhar (espera a primeira, espera a última); 0: seleção comum, que o toque noutra frase estende */
+var barR = null, tapR = null, preSel = null, pick = 0, pickBack = null, pickA = null, extAt = 0, selT = 0;
+const moOf = r => { const n = r.startContainer, e = n.nodeType === 1 ? n : n.parentElement; return e && e.closest('[data-mo]'); };
+const MSG = ['Toque na última frase para estender', 'Toque na primeira frase', 'Agora toque na última frase'];
+function selBarShow(on) { $('selBar').hidden = !on; $('selBar').classList.toggle('pick', !!pick); if (on && $('selMsg').textContent !== MSG[pick]) $('selMsg').textContent = MSG[pick]; }
 function selUpd() {
+  if (pick) return;
   const s = $('read').classList.contains('on') && $('scrim').hidden ? snapSel() : null;
-  if (s) { barR = s.r; $('selBar').hidden = false; if (!store.get('dicaSel', false)) { store.set('dicaSel', true); toast('Para um trecho maior: toque em «Estender» e depois na última frase', 5200); } } else if (!extFrom) $('selBar').hidden = true;
+  if (s) { barR = s.r; barR.mo = moOf(s.r); barR.word = !/\s/.test(s.t); } selBarShow(!!s);
 }
+function startPick(back) { getSelection().removeAllRanges(); clearTimeout(selT); sheetBack = null; closeSheet(); pick = 1; pickBack = back || null; pickA = null; selBarShow(true); }
+function endPick(cancel) { const f = pickBack; pick = 0; pickBack = pickA = null; clearTimeout(selT); getSelection().removeAllRanges(); selBarShow(false); if (cancel && f) f(); }
+/* do começo de um ao fim do outro, na ordem do texto; o começo volta à frase inteira quando só uma palavra foi marcada */
+function joinSel(a, g) {
+  let A = a; if (a.mo && a.word !== false && $('text').contains(a.mo)) { A = document.createRange(); A.selectNodeContents(a.mo); }
+  if (!$('text').contains(A.startContainer)) return null;
+  const r = document.createRange();
+  if (A.compareBoundaryPoints(Range.START_TO_START, g) <= 0) { r.setStart(A.startContainer, A.startOffset); r.setEnd(g.endContainer, g.endOffset); }
+  else { r.setStart(g.startContainer, g.startOffset); r.setEnd(A.endContainer, A.endOffset); }
+  return r;
+}
+const putSel = r => { const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
 document.addEventListener('selectionchange', () => { clearTimeout(selT); selT = setTimeout(selUpd, 220); });
 ['pointerdown', 'touchstart', 'mousedown'].forEach(ev => $('selBar').addEventListener(ev, e => { tapR = (snapSel() || {}).r || barR; if (ev === 'mousedown') e.preventDefault(); }, { passive: ev !== 'mousedown' }));
 $('selBar').addEventListener('click', e => {
-  const b = e.target.closest('[data-a]'), r = tapR || barR; if (!b || !r) return;
-  if (b.dataset.a === 'ext') { extFrom = r.cloneRange(); toast('Agora toque na última frase do trecho'); return; }
-  $('selBar').hidden = true; extFrom = null;
+  const b = e.target.closest('[data-a]'), r = tapR || barR; if (!b) return;
+  if (b.dataset.a === 'x') { if (pick) endPick(true); else { getSelection().removeAllRanges(); selBarShow(false); } return; }
+  if (!r) return; selBarShow(false);
   if (b.dataset.a === 'mrk') { selSnap = { r: r.cloneRange(), t: String(r).replace(/\s+/g, ' ').trim() }; addMarker(); } else sharePage(r.cloneRange());
 });
+$('pager').addEventListener('pointerdown', e => { preSel = { r: !pick && !$('selBar').hidden ? barR : null, x: e.clientX, y: e.clientY }; }, true);
 $('pager').addEventListener('click', e => {
-  if (!extFrom) return; e.stopPropagation(); e.preventDefault();
-  const a = extFrom, g = sentenceRange(e.clientX, e.clientY); extFrom = null;
-  if (!g) { toast('Não achei a frase'); return; }
-  if (!$('text').contains(a.startContainer)) { toast('O começo ficou em outro capítulo: use a disposição «Rolagem» ou «Escolher outras partes do livro»', 4200); return; }
-  const r = document.createRange();
-  if (a.compareBoundaryPoints(Range.START_TO_START, g) <= 0) { r.setStart(a.startContainer, a.startOffset); r.setEnd(g.endContainer, g.endOffset); }
-  else { r.setStart(g.startContainer, g.startOffset); r.setEnd(a.endContainer, a.endOffset); }
-  const s = getSelection(); s.removeAllRanges(); s.addRange(r); barR = r; $('selBar').hidden = false;
+  const p = preSel; preSel = null; if (!pick && !(p && p.r)) return;
+  if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 12) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  const g = sentenceRange(e.clientX, e.clientY); if (!g) { if (pick) toast('Não achei a frase'); else selBarShow(false); return; }
+  g.mo = moOf(g);
+  if (pick === 1) { pickA = g; pick = 2; putSel(g); selBarShow(true); return; }
+  const lost = 'O começo ficou em outro capítulo: use a disposição «Rolagem» ou «Escolher outras partes do livro»';
+  if (pick === 2) { const r = joinSel(pickA, g); if (!r) { toast(lost, 4200); pick = 1; selBarShow(true); return; } endPick(false); sharePage(r); return; }
+  let inside = false; try { const c = document.caretRangeFromPoint(e.clientX, e.clientY); inside = !!c && p.r.isPointInRange(c.startContainer, c.startOffset); } catch (x) { }
+  if (inside && !p.r.word) { if (Date.now() - extAt > 600) { getSelection().removeAllRanges(); selBarShow(false); } else putSel(p.r); return; }
+  const r = joinSel(p.r, g); if (!r) { toast(lost, 4200); return; }
+  extAt = Date.now(); putSel(r); barR = r; barR.mo = moOf(r); barR.word = false; selBarShow(true);
 }, true);
 async function renderText(i) {
   const idx = i == null ? S.ci : i, c = B.spine[idx]; if (!c) return;
@@ -3872,6 +3899,7 @@ function highlight(jump) {
   S.active = id; S.wEl = null; const el = id && document.getElementById(id);
   if (!el || !$('text').contains(el)) return;
   el.classList.add('on'); paintWords();
+  if (!jump && !$('selBar').hidden) return;
   if (PAGED()) { const p = pageOf(el); if (jump) S.detached = false; if (!S.detached && p !== P.pg) goPage(p); paintFollow(); return; }
   const r = el.getBoundingClientRect(), { top, bot } = bounds();
   if (jump || r.top < top || r.bottom > bot) el.scrollIntoView({ block: 'center', behavior: jump ? 'auto' : 'smooth' });
@@ -4285,7 +4313,7 @@ async function keepAwake(on) {
 document.addEventListener('visibilitychange', () => keepAwake($('read').classList.contains('on')));
 $('toRead').onclick = async () => { if (B && !B.noAudio) { S.only = false; store.set('only:' + B.id, false); } show('read'); };
 $('toOnly').onclick = async () => { if (!B) return; au.pause(); S.only = true; store.set('only:' + B.id, true); S.active = ''; show('read'); };
-$('rBack').onclick = () => show(B && B.noAudio ? 'home' : 'listen');
+$('rBack').onclick = () => { if (pick) endPick(false); show(B && B.noAudio ? 'home' : 'listen'); };
 $('lBack').onclick = () => { save(); if (au.paused) mediaPush(true); show('home'); };
 
 /* ---------- tela de bloqueio / fones ---------- */
@@ -4302,6 +4330,7 @@ addEventListener('pagehide', save);
 /* botão Voltar do Android: fecha a folha aberta ou volta uma tela; no início, sai */
 window.__back = () => {
   if (!$('scrim').hidden) { closeSheet(); return true; }
+  if (pick) { endPick(true); return true; }
   if ($('read').classList.contains('on')) { $('rBack').click(); return true; }
   if ($('listen').classList.contains('on')) { $('lBack').click(); return true; }
   if ($('home').classList.contains('edit')) { $('home').classList.remove('edit'); renderShelf(); return true; }
@@ -4334,7 +4363,7 @@ async function importEmbedded() {
   if (added.length) toast(added.length > 1 ? added.length + ' livros na estante' : 'Na estante: ' + added[0]);
 }
 /* ====================== novidades da 1.7 ====================== */
-const VERSAO = '1.9.3';
+const VERSAO = '1.9.4';
 const openUrl = u => { if (window.Android && Android.openUrl) Android.openUrl(u); else window.open(u, '_blank'); };
 /* ---------- toca com a tela apagada: o relógio continua mesmo sem desenhar ---------- */
 setInterval(() => { if (B && !au.paused && document.hidden) tick(true); }, 500);
@@ -4462,6 +4491,11 @@ const TR = {
  'Páginas': ['Pages', 'Pages', 'Seiten', 'Páginas', 'Pagine'],
  'Rolagem': ['Défilement', 'Scrolling', 'Scrollen', 'Desplazamiento', 'Scorrimento'],
  'Fazer outro, da página atual…': ['En faire un autre, de la page actuelle…', 'Make another, from the current page…', 'Ein neues von der aktuellen Seite…', 'Hacer otro, de la página actual…', 'Farne un altro, dalla pagina attuale…'],
+ 'Escolher no texto: início e fim…': ['Choisir dans le texte : début et fin…', 'Choose in the text: start and end…', 'Im Text wählen: Anfang und Ende…', 'Elegir en el texto: inicio y fin…', 'Scegli nel testo: inizio e fine…'],
+ 'Toque na última frase para estender': ['Touchez la dernière phrase pour étendre', 'Tap the last sentence to extend', 'Zum Erweitern letzten Satz antippen', 'Toque la última frase para ampliar', 'Tocca l’ultima frase per estendere'],
+ 'Toque na primeira frase': ['Touchez la première phrase', 'Tap the first sentence', 'Ersten Satz antippen', 'Toque la primera frase', 'Tocca la prima frase'],
+ 'Agora toque na última frase': ['Touchez maintenant la dernière phrase', 'Now tap the last sentence', 'Jetzt letzten Satz antippen', 'Ahora toque la última frase', 'Ora tocca l’ultima frase'],
+ 'Desfazer a seleção': ['Annuler la sélection', 'Clear selection', 'Auswahl aufheben', 'Deshacer la selección', 'Annulla selezione'],
  'Estender': ['Étendre', 'Extend', 'Erweitern', 'Ampliar', 'Estendi'],
  'Marcar': ['Marquer', 'Mark', 'Markieren', 'Marcar', 'Segna'],
  'Vídeo com a voz': ['Vidéo avec la voix', 'Video with voice', 'Video mit Stimme', 'Vídeo con la voz', 'Video con la voce'],
